@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="어니스트 카드">
+<meta name="theme-color" content="#2a0f1a">
+<meta name="format-detection" content="telephone=no">
+<title>어니스트 카드 게임</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0f1a;--bg2:#3d1626;--ink:#f7e9ec;--soft:#d5b3bd;--card:#fbf3ea;--cink:#2a1118;--csoft:#7a5560;
+--plum:#8c2b4f;--gold:#e2bd66;--green:#8fd07f;--red:#ff8fa3}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overscroll-behavior:none}
+body{font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+.serif{font-family:"Gowun Batang",Georgia,serif}
+#app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+ padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.m{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--soft)}
+.m svg{width:34px;height:34px}
+.m .dot{width:7px;height:7px;border-radius:50%;background:transparent;margin-top:1px}
+.m.on .dot{background:var(--gold)}
+.m.hit svg{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#line{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin:6px 2px 4px}
+#stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+.card{position:relative;width:100%;max-width:380px;max-height:100%;background:var(--card);color:var(--cink);border-radius:20px;
+ box-shadow:0 14px 30px rgba(0,0,0,.45);overflow:hidden;display:flex;flex-direction:column;touch-action:pan-y;will-change:transform}
+.card.back{position:absolute;transform:scale(.95) translateY(10px);opacity:.5;pointer-events:none;height:70%}
+.pic{flex:none;aspect-ratio:200/112;width:100%}
+.pic svg{display:block;width:100%;height:100%}
+.body{padding:12px 16px 16px;overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch}
+.name{font-family:"Gowun Batang",serif;font-weight:700;color:var(--plum);font-size:15px;margin:0 0 4px}
+.scene{font-size:14px;color:var(--csoft);margin:0 0 8px}
+.q{font-family:"Gowun Batang",serif;font-weight:700;font-size:clamp(17px,4.8vw,20px);line-height:1.4;margin:0}
+.ov{position:absolute;top:10px;max-width:62%;background:rgba(42,15,26,.88);color:#fff;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35;opacity:0;transition:opacity .1s;pointer-events:none}
+.ov.l{left:10px}.ov.r{right:10px;text-align:right}
+.res{padding:16px}
+.res h2{font-family:"Gowun Batang",serif;margin:0 0 6px;font-size:22px}
+.res.ok h2{color:#2f6e33}.res.no h2{color:#a8253d}
+.res p{margin:0 0 8px}
+.hint{font-size:13px;color:var(--csoft);margin-top:4px}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#choices button,.btn{font:inherit;color:var(--ink);background:var(--bg2);border:2px solid #5a2338;border-radius:14px;padding:10px 12px;min-height:56px;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
+#choices button.r{text-align:right}
+#choices button.hot{border-color:var(--gold);background:#57203a}
+#choices button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#choices .arr{display:block;color:var(--gold);font-weight:700;font-size:13px}
+.btn{width:100%;text-align:center;font-weight:700;background:var(--plum);border-color:var(--plum);min-height:50px;margin-top:8px;font-size:16px}
+.btn.alt{background:transparent;border-color:#5a2338}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.acts .btn{margin:0;font-size:15px;background:var(--bg2);border-color:#5a2338}
+.acts small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.big{font-family:"Gowun Batang",serif;font-size:30px;line-height:1.1;font-weight:700;margin:2px 0 6px;color:var(--plum)}
+ul.miss{margin:6px 0 0;padding-left:18px;font-size:14px}
+ul.miss li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){.m.hit svg{animation:none}}
+@media (max-height:640px){.pic{aspect-ratio:200/80}.m svg{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="meters"></div>
+  <div id="line"><span id="where">어니스트? 어니스트!</span><span id="score"></span></div>
+  <div id="stage"></div>
+  <div id="choices"></div>
+</div>
+
+<script>
+{
+const ACTS = {
+  1:{name:'1막',place:'런던 하프문가, 앨저넌의 거실',pages:'5~56쪽',
+     intro:'당신은 앨저넌 몬크리프 씨 댁에 새로 들어온 견습 하인입니다. 오후 차 시중을 들며 이 집 사람들의 물음에 답해야 합니다.'},
+  2:{name:'2막',place:'마노하우스의 정원, 7월',pages:'57~120쪽',
+     intro:'잭 워딩 씨의 시골집 마노하우스로 옮겨 집사 메리먼 밑에서 일합니다. 장미 정원에 손님이 하나둘 도착합니다.'},
+  3:{name:'3막',place:'마노하우스의 거실',pages:'121~154쪽',
+     intro:'모두 거실로 들어왔습니다. 곧 브랙넬 여사가 들이닥치고, 오래된 손가방의 비밀이 풀립니다.'},
+  4:{name:'커튼콜',place:'막이 내린 뒤의 객석',pages:'풍자와 역설',
+     intro:'공연이 끝났습니다. 객석에 남은 평론가가 이 연극이 무엇을 비꼬고 어떻게 웃기는지 묻습니다.'}
+};
+const PEOPLE = {lane:'레인',merr:'메리먼',algy:'앨저넌',jack:'잭',gwen:'그웬돌렌',cec:'세실리',brack:'브랙넬 여사',prism:'미스 프리즘',chas:'체이서블 박사',critic:'객석의 평론가',guide:'안내'};
+const METERS = [
+  {k:'face',n:'체면',end:'체면이 바닥났습니다. 레인이 조용히 당신의 짐을 싸 줍니다. 오늘부로 해고입니다.'},
+  {k:'truth',n:'진실',end:'거짓과 진실을 헷갈리다가 번버리처럼 "폭파"되었습니다. 아무도 당신 말을 믿지 않습니다.'},
+  {k:'love',n:'사랑',end:'그웬돌렌과 세실리가 함께 집 안으로 들어가 버렸습니다. 당신을 따라오지 말라고 합니다.'},
+  {k:'wit',n:'재치',end:'브랙넬 여사가 당신을 지루한 사람 명단에 올렸습니다. 다시는 저녁 파티에 불리지 않습니다.'}
+];
+
+const Q = [
+// 1막
+{a:1,s:'레인이 쟁반을 닦으며 말합니다. "오늘 오후 차 손님이 오시네. 주인님이 오이 샌드위치를 특별히 주문하셨지."',
+ q:'오이 샌드위치는 원래 누구를 위해 준비한 것일까?',
+ o:['브랙넬 여사(앨저넌의 어거스타 이모님)','그웬돌렌','잭 워딩','레인 자신'],
+ e:'앨저넌은 "브랙넬 여사님께 드릴 오이 샌드위치"를 썰어 놓았는지 묻습니다(5쪽). 그웬돌렌 몫은 버터 바른 빵이었습니다(11쪽).'},
+{a:1,s:'레인이 "어니스트 워딩 씨께서 오셨습니다"라고 알립니다(7쪽). 그런데 이 손님은 시골에서는 다른 이름으로 산다고 합니다.',
+ q:'이 손님은 런던과 시골에서 각각 어떤 이름을 쓸까?',
+ o:['런던에서는 어니스트, 시골에서는 잭','런던에서는 잭, 시골에서는 어니스트','어디서나 어니스트','런던에서는 앨저넌, 시골에서는 어니스트'],
+ e:'잭은 "도시에서는 내 이름이 어니스트인데 시골에서는 잭이라고"(17쪽) 털어놓습니다.'},
+{a:1,s:'레인이 지난번 흡연실에 두고 간 담배 케이스를 가져옵니다(12~13쪽). 앨저넌은 케이스 안쪽에 새겨진 글을 읽고 잭을 놀리기 시작합니다.',
+ q:'담배 케이스 안에는 어떤 글이 새겨져 있었을까?',
+ o:['작은 세실리가 "친애하는 잭 삼촌께" 보낸 글','그웬돌렌이 "사랑하는 어니스트에게" 보낸 글','브랙넬 집안의 문장','런던 경찰청의 분실물 번호'],
+ e:'"작은 세실리 드림, 친근한 사랑을 담아 친애하는 잭 삼촌께."(16쪽) 어니스트라는 사람을 "잭 삼촌"이라고 부르니 앨저넌이 의심합니다.'},
+{a:1,s:'잭은 처음에 세실리가 턴브리지 웰스에 사는 이모님이라고 둘러댑니다(15쪽). 하지만 앨저넌이 계속 캐묻습니다.',
+ q:'세실리는 사실 누구일까?',
+ o:['토머스 카듀 씨의 손녀로, 잭이 후견인을 맡은 피후견인','잭의 친여동생','그웬돌렌의 사촌 동생','잭을 입양한 할머니'],
+ e:'잭을 입양한 토머스 카듀 씨가 유언으로 잭을 손녀 세실리 카듀의 후견인으로 삼았습니다. 세실리는 미스 프리즘의 지도를 받으며 잭의 시골집에 삽니다(18~19쪽).'},
+{a:1,s:'잭은 런던에 올 때마다 말썽꾸러기 동생 어니스트를 핑계로 댔다고 고백합니다(19~20쪽). 앨저넌도 비슷한 비밀이 있다고 합니다.',
+ q:'앨저넌이 만들어 낸 "번버리"는 무엇일까?',
+ o:['시골에 사는 몸이 아픈 가짜 친구. 이 친구를 핑계로 원치 않는 약속을 피한다','앨저넌의 진짜 사촌','런던의 유명한 식당 이름','잭의 하인 이름'],
+ e:'앨저넌은 원할 때마다 시골로 내려가려고 "번버리라고 하는 아주 소중한 영구 장애인"을 만들었습니다(20~21쪽). 그 덕에 이모님과의 저녁 약속도 빠질 수 있다고 합니다(21쪽).'},
+{a:1,s:'브랙넬 여사와 그웬돌렌이 도착했습니다. 앨저넌이 빈 쟁반을 들어 올리며 놀란 척합니다. 오이 샌드위치가 하나도 없습니다(26쪽).',
+ q:'샌드위치가 사라진 진짜 이유와 레인의 대답은?',
+ o:['앨저넌이 다 먹었는데, 레인은 시장에 오이가 없었다고 둘러댄다','잭이 다 먹었고, 레인은 사실대로 말한다','레인이 깜빡 잊었고, 앨저넌이 레인을 꾸짖는다','브랙넬 여사가 오는 길에 미리 먹었다'],
+ e:'앨저넌은 이모님 몫이라며 잭은 못 먹게 하고 자기는 계속 먹습니다(11쪽). 레인은 "웃돈을 얹어 준다고 해도 없었습니다"(27쪽)라고 태연하게 거짓말로 주인을 감싸 줍니다.'},
+{a:1,s:'브랙넬 여사가 잠시 자리를 비우자 잭이 그웬돌렌에게 마음을 고백합니다.',
+ q:'그웬돌렌이 잭에게 끌린 가장 큰 이유는?',
+ o:['그의 이름이 "어니스트"라서','그가 부자라서','그가 청혼을 멋지게 해서','어머니가 그를 골라 주어서'],
+ e:'그웬돌렌은 "제 이상은 언제나 어니스트라는 이름을 가진 누군가와 사랑에 빠지는 것"(32쪽)이었다고 말합니다. 잭이라는 이름에는 "음악이 전혀 없"다고도 합니다(34쪽).'},
+{a:1,s:'브랙넬 여사가 공책과 연필을 꺼내 잭을 면접합니다. 담배는 피우는지, 나이는 몇인지, 정치는 어느 쪽인지 묻습니다(38~41쪽).',
+ q:'브랙넬 여사가 잭을 사윗감으로 받아들이지 않은 결정적 이유는?',
+ o:['부모를 모르고, 기차역 휴대품 보관소의 손가방에서 발견되었기 때문','담배를 피우기 때문','스물아홉 살이라 나이가 많아서','정치 성향이 맞지 않아서'],
+ e:'담배는 "남자는 항시 뭔가를 하고 있어야" 한다며 반겼고, 스물아홉은 "결혼하기 아주 좋은 나이"라고 했습니다(38쪽). 문제는 출생이었습니다. 잭은 빅토리아 역 휴대품 보관소의 검은 가죽 손가방 안에서 발견되었습니다(42~43쪽).'},
+{a:1,s:'면접에서 떨어진 잭이 앨저넌과 앞으로의 일을 의논합니다. 그웬돌렌과 결혼하려면 이제 "동생 어니스트"가 필요 없습니다.',
+ q:'잭은 가짜 동생 어니스트를 어떻게 없애기로 할까?',
+ o:['파리에서 지독한 오한으로 갑자기 죽었다고 하기로','호주로 이민 갔다고 하기로','결혼해서 멀리 떠났다고 하기로','감옥에 갔다고 하기로'],
+ e:'처음에는 뇌졸중을 떠올리지만 앨저넌이 유전병이라 안 된다고 하자(48쪽), "파리에서 갑자기 죽은 거야, 지독한 오한으로"(49쪽)로 정합니다.'},
+{a:1,s:'1막의 마지막. 다들 나가고 앨저넌 혼자 남았습니다.',
+ q:'앨저넌이 셔츠 소맷부리를 읽고 미소 짓는 까닭은?',
+ o:['그웬돌렌이 물어본 잭의 시골집 주소를 엿듣고 적어 두었기 때문','번버리가 보낸 전보가 적혀 있어서','그웬돌렌의 연애편지라서','레인의 장부 내용이라서'],
+ e:'잭이 그웬돌렌에게 시골 주소를 알려 줄 때 앨저넌이 몰래 소맷부리에 적어 둡니다. 막이 내리기 직전 그것을 읽고 미소 짓습니다(56쪽). 이 주소 덕분에 2막에서 시골집에 나타납니다.'},
+// 2막
+{a:2,s:'장미가 가득한 정원. 미스 프리즘이 꽃에 물을 주던 세실리를 책상으로 부릅니다(57쪽).',
+ q:'미스 프리즘이 세실리에게 공부하라고 하는 과목은? 잭이 특별히 강조했다는 과목입니다.',
+ o:['독일어','프랑스어','라틴어','피아노'],
+ e:'"네 독일어 문법책이 책상 위에 있단다."(57쪽) 잭은 도시로 떠날 때마다 세실리의 독일어를 강조했습니다(58쪽). 세실리는 독일어가 싫다고 투덜댑니다.'},
+{a:2,s:'세실리가 일기장에 뭔가를 쓰자 미스 프리즘이 잔소리를 합니다. 이야기는 소설로 넘어갑니다(59~60쪽).',
+ q:'미스 프리즘이 젊은 시절에 쓴 것은 무엇이고, 그것은 어떻게 되었을까?',
+ o:['세 권짜리 소설. 원고를 잃어버렸다','독일어 문법책. 지금 세실리가 쓰고 있다','시집. 교구 신문에 실렸다','일기. 세실리에게 물려주었다'],
+ e:'"나도 소싯적에 하나 썼단다." 하지만 "원고가 유실됐지"(60~61쪽). 지나가는 말 같지만 3막의 손가방 비밀로 이어지는 복선입니다.'},
+{a:2,s:'메리먼이 쟁반에 명함을 얹어 옵니다. 손님이 짐 가방까지 들고 역에서 막 도착했다고 합니다(64쪽).',
+ q:'시골집에 찾아온 앨저넌은 누구 행세를 할까?',
+ o:['잭의 못된 동생 어니스트 워딩','몸이 아픈 친구 번버리','그웬돌렌의 오빠 제럴드','새로 온 교구 목사'],
+ e:'명함에는 "어니스트 워딩 씨, 런던 서부 올버니 지역, B.4."(64쪽)라고 적혀 있습니다. 1막에서 앨저넌이 증거로 챙겨 둔 잭의 명함입니다(17쪽).'},
+{a:2,s:'잭이 예정보다 일찍 돌아옵니다. 모자에 검은 상장을 두르고 검은 장갑을 낀 차림입니다(72쪽).',
+ q:'잭이 가지고 온 소식은?',
+ o:['동생 어니스트가 파리에서 심한 오한으로 죽었다','그웬돌렌과 약혼했다','세실리를 런던 학교에 보내겠다','브랙넬 여사가 곧 찾아온다'],
+ e:'잭은 동생이 "죽었습니다!"라고 하고(72쪽), 파리 그랜드 호텔 지배인의 전보를 받았으며 사인은 "심한 오한"이라고 합니다(73쪽). 그런데 그 "동생"은 30분 전에 이미 집에 와 있습니다(78쪽). 관객은 알고 인물은 모르는 극적 아이러니입니다.'},
+{a:2,s:'잭은 위로하는 체이서블 박사에게 갑자기 부탁을 하나 합니다(75쪽).',
+ q:'잭이 체이서블 박사에게 부탁한 일은?',
+ o:['오늘 오후 자신에게 세례를 해 달라','동생의 장례식을 치러 달라','세실리에게 독일어를 가르쳐 달라','미스 프리즘과 결혼해 달라'],
+ e:'"제가 오늘 오후에 세례를 받고 싶어서요"(75~76쪽). 시간은 5시 반으로 정합니다(77쪽). 속셈은 "어니스트"라는 이름을 얻는 것입니다.'},
+{a:2,s:'잭이 앨저넌을 당장 돌려보내려 하는 사이, 앨저넌은 정원에서 세실리에게 청혼합니다. 세실리의 대답은 뜻밖입니다(90쪽).',
+ q:'세실리는 앨저넌(어니스트)과 언제부터 약혼한 사이였다고 말할까?',
+ o:['실제로 만나기도 전인 지난 2월 14일부터','오늘 정원에서 처음 만난 순간부터','1년 전 런던 무도회에서부터','잭 삼촌이 허락한 날부터'],
+ e:'세실리는 "우리는 지난 세 달간 약혼한 상태였답니다"(90쪽), 날짜는 "지난 2월 14일"(91쪽)이라고 합니다. 반지와 팔찌를 혼자 마련했고, 편지도 자기가 대신 썼습니다(91~92쪽). 상상이 현실보다 앞서 있습니다.'},
+{a:2,s:'그웬돌렌이 시골집에 찾아와 세실리와 차를 기다립니다. 곧 두 사람 모두 "어니스트 워딩 씨와 약혼했다"고 말합니다(103쪽).',
+ q:'두 사람이 자기가 진짜 약혼자라는 증거로 내민 것은?',
+ o:['각자의 일기장','약혼반지','신문 기사','잭의 편지'],
+ e:'세실리는 "어니스트는 정확히 10분 전에 내게 청혼했어요"라며 일기장을 보여 주고, 그웬돌렌은 "어제 오후 5시 30분"의 청혼이 적힌 자기 일기장을 내밉니다(103쪽).'},
+{a:2,s:'메리먼이 차를 내옵니다. 하인 앞이라 두 사람은 겉으로는 공손하게 말합니다(105쪽).',
+ q:'티타임에 세실리가 그웬돌렌에게 한 일은?',
+ o:['설탕을 사양하자 설탕 네 덩어리를 넣고, 버터 바른 빵 대신 커다란 케이크를 주었다','찻잔을 일부러 엎었다','오이 샌드위치를 혼자 다 먹었다','그웬돌렌을 정원 밖으로 내쫓았다'],
+ e:'그웬돌렌이 "설탕은 더 이상 유행이 아니거든요"라고 하자 세실리는 설탕 네 덩어리를 넣고, 케이크도 아주 큰 조각으로 잘라 줍니다(107쪽). 말은 공손하지만 행동은 공격입니다.'},
+{a:2,s:'잭과 앨저넌이 차례로 나타나면서 두 "어니스트"의 정체가 드러납니다(109~111쪽).',
+ q:'궁지에 몰린 잭이 마침내 고백한 것은?',
+ o:['자신에게는 어니스트라는 동생이 없고, 형제가 아예 없다','자신이 앨저넌의 형이다','사실은 세실리를 사랑한다','번버리는 자기 친구다'],
+ e:'"내게는 어니스트라는 동생이 없습니다. 난 형제가 전혀 없어요."(112쪽) 두 여자는 둘 다 아무와도 약혼하지 않은 셈이라며 집 안으로 들어갑니다(113쪽). 이 말은 3막에서 뒤집힙니다.'},
+{a:2,s:'두 여자가 떠나고 정원에 두 남자만 남았습니다. 잭은 속이 타는데 앨저넌은 태평합니다.',
+ q:'이 곤경 속에서 앨저넌은 무엇을 하고 있을까?',
+ o:['차분하게 머핀을 먹는다','짐을 싸서 런던으로 떠난다','세실리를 따라 집 안으로 들어간다','번버리에게 편지를 쓴다'],
+ e:'"곤경에 처할 때는 먹는 게 유일하게 날 달래 주는 거라네."(116쪽) 1막의 오이 샌드위치처럼, 위기에서도 먹는 일에만 진지합니다.'},
+{a:2,s:'머핀 다툼 끝에 두 남자가 오늘 오후 약속을 털어놓습니다(117~118쪽).',
+ q:'2막이 끝날 때 잭과 앨저넌이 둘 다 잡아 둔 약속은?',
+ o:['"어니스트"라는 이름으로 세례를 받기로 체이서블 박사와 약속했다','브랙넬 여사를 만나기로 했다','결혼식 날짜를 정했다','서로 결투를 하기로 했다'],
+ e:'앨저넌은 6시 15분 전에(117쪽), 잭은 5시 30분에(118쪽) 세례를 받기로 했습니다. 둘 다 같은 이름을 원합니다.'},
+// 3막
+{a:3,s:'거실 창가의 그웬돌렌과 세실리가 두 남자의 해명을 듣고 거의 용서할 뻔하지만, 원칙이 걸린 문제가 남아 있다고 합니다(124쪽).',
+ q:'두 여자가 동시에 말한 "넘지 못할 장애물"은?',
+ o:['두 남자의 세례명','두 남자의 재산','브랙넬 여사의 반대','나이 차이'],
+ e:'"자기 세례명은 여전히 넘지 못할 장애물이에요."(124쪽) 남자들이 오늘 오후 세례를 받겠다고 하자 두 여자는 감동해서 용서합니다(124~125쪽).'},
+{a:3,s:'브랙넬 여사가 들이닥칩니다. 여사는 이 집이 혹시 앨저넌의 아픈 친구 번버리 씨의 집이냐고 묻습니다(127쪽).',
+ q:'앨저넌의 대답은?',
+ o:['번버리는 오늘 오후에 죽었다','번버리는 호주로 떠났다','번버리는 바로 이 집에 산다','번버리는 사실 잭이다'],
+ e:'"제가 오늘 오후에 번버리를 죽였어요. 제 말은 불쌍한 번버리가 오늘 오후에 죽었다는 뜻이에요."(127쪽) "폭파돼 버렸어요"라고 했다가 "발각됐다"로 고칩니다(128쪽). 잭처럼 가짜 인물을 없앱니다.'},
+{a:3,s:'브랙넬 여사는 처음에 세실리를 차갑게 대합니다. 그런데 잭의 한마디에 태도가 확 바뀝니다.',
+ q:'브랙넬 여사의 태도가 바뀐 계기는?',
+ o:['세실리에게 약 13만 파운드의 재산이 있다는 말을 듣고','세실리가 독일어를 잘해서','세실리의 할아버지가 귀족이라서','세실리가 그웬돌렌의 친구라서'],
+ e:'잭이 세실리 앞으로 "13만 파운드 정도가 정부 채권으로" 있다고 하자(131쪽), 여사는 도로 앉으며 세실리가 "아주 매력적인 젊은 아가씨"라고 합니다(132쪽). 옆모습에 "사회적 가능성"이 보인다는 칭찬도 이어집니다(133쪽).'},
+{a:3,s:'브랙넬 여사가 앨저넌과 세실리의 결혼을 허락하자, 후견인 잭이 끼어듭니다(135쪽).',
+ q:'잭은 이 결혼에 어떻게 할까?',
+ o:['후견인으로서 동의를 거부한다','기꺼이 동의한다','브랙넬 여사에게 결정을 맡긴다','세실리에게 직접 고르라고 한다'],
+ e:'잭은 앨저넌이 "부정직한 인물"이라며 동의하지 않습니다(135쪽). 동생인 척 집에 들어와 아껴 둔 와인을 마시고 머핀을 다 먹었다는 이유를 댑니다(136쪽).'},
+{a:3,s:'브랙넬 여사는 세실리가 곧 성인이 되니 후견인 동의는 문제가 아니라고 합니다. 잭이 다시 말을 막습니다(137쪽).',
+ q:'할아버지의 유언장에 따르면 세실리는 몇 살이 되어야 후견인 동의 없이 결혼할 수 있을까?',
+ o:['서른다섯 살','열여덟 살','스물한 살','스무 살'],
+ e:'잭은 유언장 조항에 따라 세실리가 "서른다섯이 되기 전에는 법적 연령에 이르지 못한다"고 말합니다(137쪽). 세실리는 지금 열여덟이지만 저녁 파티에서는 스무 살로 통한다고 합니다(137쪽).'},
+{a:3,s:'체이서블 박사가 미스 프리즘이 제의실에서 기다린다고 말하자(141쪽), 브랙넬 여사가 "프리즘"이라는 이름에 놀랍니다. 오래전 브랙넬 집안에서 아기가 사라진 사건이 드러납니다.',
+ q:'그때 미스 프리즘은 어떤 실수를 했을까?',
+ o:['아기를 데리고 나갔다가 아기는 손가방에, 소설 원고는 유모차에 넣고 손가방을 기차역 보관소에 두었다','아기를 시골 교회 앞에 두고 왔다','원고를 출판사에 잘못 보냈다','아기를 다른 집 아기와 바꿨다'],
+ e:'미스 프리즘의 고백은 142~145쪽에 나옵니다. 잭이 위층에서 손가방을 찾아오자 미스 프리즘은 흠집과 얼룩을 보고 "이건 제 것 같군요"라고 알아봅니다(147쪽). 1막의 빅토리아 역 손가방(43쪽)과 2막의 잃어버린 소설 원고(60~61쪽)가 여기서 만납니다.'},
+{a:3,s:'손가방의 주인이 밝혀지자 잭의 출생도 풀립니다.',
+ q:'밝혀진 잭의 정체는?',
+ o:['브랙넬 여사 자매의 맏아들, 곧 앨저넌의 형','미스 프리즘의 아들','체이서블 박사의 조카','토머스 카듀 씨의 친아들'],
+ e:'잭은 앨저넌을 붙잡고 "얘가 내 불행한 동생이에요"라고 소개합니다(150쪽). 2막에서 "형제가 전혀 없다"던 말(112쪽)이 뒤집힙니다. 잭은 "집안의 첫아들"이었습니다(151쪽).'},
+{a:3,s:'맏아들은 아버지 이름을 받았을 텐데, 아무도 아버지의 세례명을 기억하지 못합니다(151쪽).',
+ q:'잭은 자기 진짜 이름을 어떻게 확인할까?',
+ o:['군대 편람에서 아버지 몬크리프 장군의 이름을 찾아서','손가방 속에 든 쪽지를 읽어서','체이서블 박사의 세례 기록을 보고','브랙넬 여사가 곧바로 기억해 내서'],
+ e:'잭은 지난 40년 치 군대 편람을 뒤져 "몬크리프! ... 세례명, 어니스트 존"을 찾아냅니다(152쪽). 결국 그의 이름은 정말 어니스트였습니다.'},
+{a:3,s:'잭이 그웬돌렌에게 용서를 구합니다(153쪽).',
+ q:'잭은 무엇에 대해 용서를 구할까?',
+ o:['평생 진실만 말해 왔다는 것을 갑자기 알게 된 일','동생이 있다고 거짓말한 일','그웬돌렌의 어머니를 괴물이라 부른 일','세실리와 약혼한 일'],
+ e:'"사람이 일생 동안 진실만을 말해 왔었다는 사실을 갑자기 발견하게 되는 건 끔찍한 일이군요. 날 용서해 줄 수 있겠어요?"(153쪽) 거짓말인 줄 알았던 "어니스트"가 진짜였으니, 진실을 말한 것을 사과하는 역설입니다.'},
+{a:3,s:'마지막 장면. 세 쌍이 서로 껴안으며 "드디어!"를 외칩니다(153쪽).',
+ q:'마지막에 맺어지는 세 쌍으로 맞는 것은?',
+ o:['잭과 그웬돌렌, 앨저넌과 세실리, 체이서블 박사와 미스 프리즘','잭과 세실리, 앨저넌과 그웬돌렌, 레인과 미스 프리즘','잭과 그웬돌렌, 앨저넌과 세실리, 메리먼과 미스 프리즘','앨저넌과 그웬돌렌, 잭과 세실리, 체이서블 박사와 브랙넬 여사'],
+ e:'체이서블 박사는 "라에티티아!", 미스 프리즘은 "프레더릭! 드디어!"를 외치고, 앨저넌은 세실리를, 잭은 그웬돌렌을 껴안습니다(153쪽).'},
+// 커튼콜
+{a:4,s:'평론가가 메모장을 펼칩니다. "와일드는 상식을 거꾸로 뒤집는 말로 웃기지요."',
+ q:'다음 중 상식을 뒤집는 역설로 웃음을 주는 대사는?',
+ o:['세실리: "적어도 한 번쯤 깨진 적이 없다면 그건 정말 심각한 약혼이 될 수 없었을 거예요."','미스 프리즘: "월요일 오후나 돼야 오실 거예요."','잭: "스물아홉입니다."','메리먼: "개 수레가 문 앞에 도착했습니다, 나리."'],
+ e:'약혼은 깨지지 않아야 진지하다는 것이 상식인데, 세실리는 거꾸로 말합니다(93쪽). 나머지는 사실을 전하는 평범한 대사입니다(62쪽, 38쪽, 87쪽).'},
+{a:4,s:'"브랙넬 여사를 떠올려 봅시다. 1막과 3막에서 사윗감과 며느릿감을 대하는 기준이 같았지요."',
+ q:'브랙넬 여사가 1막에서는 잭의 출생을, 3막에서는 세실리의 재산을 따지는 모습이 풍자하는 것은?',
+ o:['사랑보다 재산과 집안을 앞세우는 빅토리아 시대 상류층의 결혼관','젊은이들의 무분별한 연애','시골 사람들의 무지','교회의 엄격한 규칙'],
+ e:'여사는 손가방 출생을 이유로 잭을 거절하고(43~45쪽), 13만 파운드라는 말에 세실리를 칭찬합니다(131~132쪽). 해설도 결혼에서 재산이 사람의 가치를 결정하는 풍토를 지적합니다(157~158쪽).'},
+{a:4,s:'"1막 첫 장면에서 앨저넌은 하인 레인의 결혼관을 두고 이렇게 말합니다. 하층 계급 사람들이 좋은 본보기를 보여 주지 않는다면 도대체 그 사람들을 어디에 쓴단 말인가?(7쪽)"',
+ q:'이 말이 우스운 까닭은?',
+ o:['정작 앨저넌 자신이 샌드위치를 몰래 먹고 핑계를 지어내는 등 본보기가 못 되기 때문','레인이 실제로 비도덕적인 사람이기 때문','앨저넌이 하인 출신이기 때문','레인이 그 말을 엿들었기 때문'],
+ e:'도덕을 하인에게만 요구하는 상류층이 스스로는 돈에 쪼들리고(13쪽), 가짜 친구를 지어내고(20쪽), 샌드위치를 다 먹어 버립니다(11쪽). 계급과 위선에 대한 풍자입니다.'},
+{a:4,s:'"마지막 대사를 기억하나요? 잭이 이렇게 말하지요. 이제 저는 제 인생에서 처음으로 어니스트가 되는 것이 얼마나 중요한지를 깨달았거든요.(154쪽)"',
+ q:'이 대사가 두 가지 뜻으로 읽히는 까닭은?',
+ o:['"진지한"이라는 뜻의 earnest와 이름 Ernest가 겹치기 때문','작가의 이름이 어니스트라서','극장 이름이 어니스트라서','브랙넬 여사의 남편 이름이라서'],
+ e:'원제 The Importance of Being Earnest는 "진지함의 중요성"과 "어니스트 되기의 중요성"으로 함께 읽힙니다(159쪽). 그래서 번역본 제목도 "어니스트? 어니스트!"입니다(160쪽).'},
+{a:4,s:'"마지막 질문입니다. 이 작품의 표지 다음 쪽, 등장인물 목록 위에 붙은 부제를 기억하나요?"',
+ q:'이 작품의 부제는?',
+ o:['심각한 사람들을 위한 가벼운 희극','가벼운 사람들을 위한 심각한 비극','진지한 사람들을 위한 진지한 연극','런던 사교계의 슬픈 이야기'],
+ e:'부제는 "심각한 사람들을 위한 가벼운 희극"입니다(3쪽). 하찮은 일(이름, 머핀, 샌드위치)은 심각하게, 심각한 일(결혼, 출생)은 가볍게 다루는 이 작품의 방식을 그대로 보여 줍니다(해설 160쪽).'}
+];
+const META = [
+['lane','face',1],['lane','truth',1],['algy','wit',1],['algy','truth',1],['jack','wit',1],['lane','face',1],['gwen','love',1],['brack','face',1],['jack','truth',1],['algy','wit',1],
+['prism','face',1],['prism','wit',1],['merr','truth',1],['chas','truth',1],['chas','love',1],['cec','love',1],['gwen','love',1],['merr','face',1],['jack','truth',1],['algy','wit',1],['algy','love',1],
+['gwen','love',1],['brack','truth',1],['brack','face',2],['jack','face',1],['jack','wit',1],['chas','truth',1],['algy','truth',1],['jack','truth',1],['gwen','wit',1],['prism','love',1],
+['critic','wit',1],['critic','face',1],['critic','face',1],['critic','wit',1],['critic','wit',1]];
+if (META.length!==Q.length) console.error('META length', META.length, Q.length);
+Q.forEach((q,i)=>{ [q.c,q.m,q.d] = META[i]; });
+
+const MAX=10, START=7, LOSS=3, GAIN=1;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const actQ = a => Q.map((q,i)=>i).filter(i=>Q[i].a===a);
+const mi = k => METERS.findIndex(m=>m.k===k);
+
+let S;
+const fresh = () => ({phase:'title',i:0,v:[START,START,START,START],score:0,log:{},side:0,pick:null,from:1,mode:'all',actStart:null,dead:-1});
+
+/* ---------- drawings ---------- */
+const ICON = {
+ face:'<path d="M8 3h8v12H8z"/><path d="M3 15h18v3H3z"/>',
+ truth:'<path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/>',
+ love:'<circle cx="12" cy="9" r="6"/><path d="M11 14h2v8h-2z"/><path d="M12 18c-3-2-6-1-6 1 3 1 5 0 6-1z"/>',
+ wit:'<path d="M3 8h13v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z"/><path d="M16 9h2a3 3 0 0 1 0 6h-2v-2h2a1 1 0 0 0 0-2h-2z"/><path d="M2 20h16v2H2z"/>'
+};
+const meterSvg = (k,val) => {
+  const h = 24*val/MAX;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="c-${k}"><rect x="0" y="${24-h}" width="24" height="${h}"/></clipPath></defs>
+  <g fill="#5a2338">${ICON[k]}</g><g fill="${val<=3?'var(--red)':'var(--gold)'}" clip-path="url(#c-${k})">${ICON[k]}</g></svg>`;
+};
+
+const SKIN='#f1d2b8';
+function person(o){
+  return `<rect width="200" height="112" fill="${o.bg}"/>
+  ${o.back||''}
+  <path d="M52 112C52 86 76 76 100 76S148 86 148 112Z" fill="${o.coat}"/>
+  ${o.chest||''}
+  <rect x="93" y="64" width="14" height="14" fill="${SKIN}"/>
+  <circle cx="100" cy="48" r="22" fill="${SKIN}"/>
+  ${o.hair||''}
+  <circle cx="92" cy="49" r="2.2" fill="#2a1118"/><circle cx="108" cy="49" r="2.2" fill="#2a1118"/>
+  <path d="${o.mouth||'M94 59q6 3 12 0'}" stroke="#7a3b3b" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${o.top||''}`;
+}
+const PORTRAIT = {
+ lane:()=>person({bg:'#c9b8a6',coat:'#1d1d1d',chest:'<path d="M88 78L100 98 112 78Z" fill="#fff"/><path d="M92 80l8 4 8-4-8 4z" stroke="#111" stroke-width="5"/>',hair:'<path d="M78 46c0-10 4-16 8-18M122 46c0-10-4-16-8-18" stroke="#9a9a9a" stroke-width="6" fill="none"/>',mouth:'M95 60h10'}),
+ merr:()=>person({bg:'#b8c4c9',coat:'#2a2a35',chest:'<path d="M88 78L100 98 112 78Z" fill="#fff"/><circle cx="100" cy="82" r="3" fill="#111"/>',hair:'<path d="M78 44c2-20 42-20 44 0c-6-8-38-8-44 0z" fill="#c8c8c8"/>',mouth:'M95 60h10',top:'<ellipse cx="158" cy="96" rx="30" ry="6" fill="#d9d9d9"/><path d="M140 94h36v-4h-36z" fill="#bbb"/>'}),
+ algy:()=>person({bg:'#f0b8c6',coat:'#3a4a6b',chest:'<path d="M90 78L100 92 110 78Z" fill="#fff"/><circle cx="80" cy="92" r="6" fill="#e0587e"/><circle cx="80" cy="92" r="2.5" fill="#f6a8bd"/>',hair:'<g fill="#7a4a2a"><circle cx="84" cy="32" r="8"/><circle cx="95" cy="27" r="9"/><circle cx="107" cy="27" r="9"/><circle cx="117" cy="33" r="8"/></g>'}),
+ jack:()=>person({bg:'#b9c9d6',coat:'#141414',chest:'<path d="M90 78L100 92 110 78Z" fill="#fff"/><path d="M96 80h8v10h-8z" fill="#222"/>',hair:'<path d="M78 42c4-18 40-20 44-2-14-6-30-6-44 2z" fill="#2b1d15"/>',mouth:'M92 57q8-4 16 0',top:'<path d="M84 30h32V8H84z" fill="#111"/><path d="M76 30h48v4H76z" fill="#111"/><path d="M84 24h32v3H84z" fill="#444"/>'}),
+ gwen:()=>person({bg:'#d9c6ec',coat:'#5b3a8a',chest:'<path d="M84 80q16 10 32 0" stroke="#e9dff5" stroke-width="3" fill="none"/>',hair:'<path d="M77 50c-2-22 12-30 23-30s25 8 23 30c-4-12-12-16-23-16s-19 4-23 16z" fill="#3b2418"/><circle cx="100" cy="20" r="9" fill="#3b2418"/>',top:'<circle cx="108" cy="49" r="7" fill="none" stroke="#b88a2e" stroke-width="2"/><path d="M114 53l14 22" stroke="#b88a2e" stroke-width="3"/>'}),
+ cec:()=>person({bg:'#f6c9d2',coat:'#f7f0e6',chest:'<path d="M86 80q14 8 28 0" stroke="#e0a2b3" stroke-width="3" fill="none"/>',hair:'<path d="M76 50c-4-24 10-32 24-32s28 8 24 32l4 40-10-6-2-36c-4-10-10-14-16-14s-12 4-16 14l-2 36-10 6z" fill="#b07a45"/>',top:'<circle cx="80" cy="34" r="6" fill="#e0587e"/><circle cx="80" cy="34" r="2.5" fill="#f6a8bd"/><path d="M128 100h22v-26h-22z" fill="#6b1d3a"/><path d="M131 76v22" stroke="#e2bd66"/>'}),
+ brack:()=>person({bg:'#c58a9d',coat:'#4a0f26',chest:'<path d="M86 82q14 10 28 0" stroke="#e2bd66" stroke-width="3" fill="none"/>',hair:'<path d="M80 44c0-14 8-20 20-20s20 6 20 20c-6-6-14-8-20-8s-14 2-20 8z" fill="#5a5a5a"/>',mouth:'M94 60h12',top:'<path d="M86 42l10 2M114 42l-10 2" stroke="#2a1118" stroke-width="2.5"/><ellipse cx="100" cy="28" rx="44" ry="9" fill="#2a0a14"/><path d="M80 28c0-14 8-20 20-20s20 6 20 20z" fill="#2a0a14"/><path d="M116 14c14-14 32-10 36 2-12-6-24-4-34 4z" fill="#e2bd66"/>'}),
+ prism:()=>person({bg:'#d7dec9',coat:'#4a5a46',chest:'<path d="M90 78h20v6H90z" fill="#efe9dc"/>',hair:'<path d="M78 46c-2-18 10-26 22-26s24 8 22 26c-4-10-12-14-22-14s-18 4-22 14z" fill="#6b5a48"/><circle cx="100" cy="22" r="8" fill="#6b5a48"/>',top:'<circle cx="92" cy="49" r="6" fill="none" stroke="#333" stroke-width="1.8"/><circle cx="108" cy="49" r="6" fill="none" stroke="#333" stroke-width="1.8"/><path d="M98 49h4" stroke="#333" stroke-width="1.8"/><path d="M130 106l12-30 12 30z" fill="#f6f0e6" stroke="#8a7a68"/>'}),
+ chas:()=>person({bg:'#eadcb8',coat:'#151515',chest:'<path d="M90 76h20v8H90z" fill="#fff"/>',hair:'<path d="M78 50c-2-8 0-14 4-18M122 50c2-8 0-14-4-18" stroke="#bdbdbd" stroke-width="6" fill="none"/>',top:'<path d="M138 108h26V78h-26z" fill="#3a2418"/><path d="M151 82v20M144 88h14" stroke="#e2bd66" stroke-width="2"/>'}),
+ critic:()=>`<rect width="200" height="112" fill="#3a1220"/><path d="M70 0L40 112H160L130 0Z" fill="#f6d9a8" opacity=".14"/>`+person({bg:'transparent',coat:'#222',chest:'<path d="M90 78L100 92 110 78Z" fill="#eee"/>',top:'<path d="M84 30h32V6H84z" fill="#111"/><path d="M76 30h48v4H76z" fill="#111"/><circle cx="108" cy="49" r="6.5" fill="none" stroke="#e2bd66" stroke-width="2"/><path d="M114 52q8 14 2 26" stroke="#e2bd66" stroke-width="1.2" fill="none"/>'}),
+ guide:()=>`<rect width="200" height="112" fill="#57203a"/><ellipse cx="100" cy="100" rx="70" ry="8" fill="#2a0f1a"/>
+   <g transform="translate(55 22)"><path d="M8 26H82L77 72C76 78 70 78 45 78S14 78 13 72Z" fill="#1d1d1d"/><path d="M8 26H82L80 36H10Z" fill="#383838"/><path d="M27 26C27 4 63 4 63 26" stroke="#1d1d1d" stroke-width="6" fill="none"/><rect x="39" y="32" width="12" height="7" rx="2" fill="#e2bd66"/></g>`
+};
+const pic = c => `<div class="pic"><svg viewBox="0 0 200 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(PORTRAIT[c]||PORTRAIT.guide)()}</svg></div>`;
+
+/* ---------- render ---------- */
+function meters(focus, hit){
+  $('meters').innerHTML = METERS.map((m,k)=>`<div class="m ${focus===k?'on':''} ${hit===k?'hit':''}" aria-label="${m.n} ${S.v[k]}/${MAX}">${meterSvg(m.k,S.v[k])}<span>${m.n}</span><span class="dot"></span></div>`).join('');
+}
+function line(){
+  let w = '어니스트? 어니스트!', sc = '';
+  if (S.phase!=='title'){
+    const a = (S.phase==='q'||S.phase==='res') ? Q[S.i].a : S.from;
+    w = ACTS[a].name + ' · ' + ACTS[a].place;
+    if (S.phase==='q'||S.phase==='res'){ const ids=actQ(a); sc = `${ids.indexOf(S.i)+1}/${ids.length} · ${S.score}점`; }
+    else sc = S.score+'점';
+  }
+  $('where').textContent = w; $('score').textContent = sc;
+}
+function setChoices(html){ $('choices').innerHTML = html; $('choices').style.display = html ? '' : 'none'; }
+
+function draw(hit){
+  line();
+  const st = $('stage');
+  if (S.phase==='title'){
+    meters(-1);
+    st.innerHTML = `<div class="card">${pic('guide')}<div class="body">
+      <p class="name">오스카 와일드 · 어니스트? 어니스트!</p>
+      <p class="q">손가방에서 시작된 이야기, 끝까지 버틸 수 있을까?</p>
+      <p class="scene" style="margin-top:8px">등장인물 카드를 왼쪽이나 오른쪽으로 밀어 답을 고르세요. 버튼을 눌러도 됩니다. 틀리면 그 장면과 관련된 게이지(체면·진실·사랑·재치)가 줄고, 하나라도 바닥나면 게임이 끝납니다. 모두 ${Q.length}장입니다.</p>
+      <button class="btn" id="go-all">처음부터</button>
+      <div class="acts">${[1,2,3,4].map(a=>`<button class="btn" id="go-${a}">${ACTS[a].name}<small>${actQ(a).length}장</small></button>`).join('')}</div>
+    </div></div>`;
+    setChoices('');
+    $('go-all').onclick = () => startAct(1,'all');
+    [1,2,3,4].forEach(a => $('go-'+a).onclick = () => startAct(a,'one'));
+    return;
+  }
+  if (S.phase==='intro'){
+    meters(-1);
+    const A = ACTS[S.from];
+    st.innerHTML = `<div class="card back"></div><div class="card" id="card">${pic(S.from===4?'critic':S.from===1?'lane':'merr')}<div class="body">
+      <p class="name">${A.name} · ${esc(A.pages)}</p><p class="q">${esc(A.place)}</p>
+      <p class="scene" style="margin-top:8px">${esc(A.intro)}</p><p class="hint">카드를 아무 쪽으로나 밀면 막이 오릅니다.</p></div></div>`;
+    setChoices(`<button id="c0"><span class="arr">← 막을 올린다</span></button><button id="c1" class="r"><span class="arr">막을 올린다 →</span></button>`);
+    const go = () => { S.i = actQ(S.from)[0]; newCard(); };
+    $('c0').onclick = go; $('c1').onclick = go; swipe($('card'), go, go);
+    return;
+  }
+  if (S.phase==='q'){
+    const q = Q[S.i];
+    meters(mi(q.m), hit);
+    const L = S.side===0 ? 0 : q.d, R = S.side===0 ? q.d : 0;
+    st.innerHTML = `<div class="card back"></div><div class="card" id="card">${pic(q.c)}
+      <div class="ov l" id="ovl">← ${esc(q.o[L])}</div><div class="ov r" id="ovr">${esc(q.o[R])} →</div>
+      <div class="body"><p class="name">${esc(PEOPLE[q.c])}</p><p class="scene">${esc(q.s)}</p><p class="q">${esc(q.q)}</p></div></div>`;
+    setChoices(`<button id="c0"><span class="arr">←</span>${esc(q.o[L])}</button><button id="c1" class="r"><span class="arr">→</span>${esc(q.o[R])}</button>`);
+    $('c0').onclick = () => answer(L); $('c1').onclick = () => answer(R);
+    swipe($('card'), () => answer(L), () => answer(R), true);
+    return;
+  }
+  if (S.phase==='res'){
+    const q = Q[S.i], ok = S.pick===0, k = mi(q.m);
+    meters(k, ok ? -1 : k);
+    st.innerHTML = `<div class="card back"></div><div class="card" id="card">${pic(q.c)}<div class="body res ${ok?'ok':'no'}">
+      <h2>${ok?'맞았습니다':'틀렸습니다'}</h2>
+      <p><b>정답:</b> ${esc(q.o[0])}</p>
+      <p>${esc(q.e)}</p>
+      <p class="hint">${ok?`${METERS[k].n} +${GAIN}, 점수 +10`:`${METERS[k].n} −${LOSS}`} · 카드를 밀거나 눌러서 계속</p></div></div>`;
+    setChoices('');
+    const c = $('card'); c.onclick = next; swipe(c, next, next);
+    return;
+  }
+  if (S.phase==='actend'){
+    meters(-1);
+    const a = S.from, ids = actQ(a), right = ids.filter(i=>S.log[i]===true).length;
+    const more = S.mode==='all' && a<4;
+    st.innerHTML = `<div class="card"><div class="body">
+      <p class="name">${ACTS[a].name}이 끝났습니다</p><p class="big">${right} / ${ids.length}</p>
+      <p class="scene">${more?'막간에 차를 한잔 마셔 모든 게이지가 1씩 오릅니다.':'수고했습니다.'}</p>
+      ${miss(ids)}
+      <button class="btn" id="next">${more?ACTS[a+1].name+'으로':'결과 보기'}</button><button class="btn alt" id="redo">${ACTS[a].name} 다시 하기</button>
+    </div></div>`;
+    setChoices('');
+    $('next').onclick = () => { if (more){ S.v = S.v.map(x=>Math.min(MAX,x+1)); startAct(a+1,'all',true); } else { S.phase='end'; save(); draw(); } };
+    $('redo').onclick = () => redoAct(a);
+    return;
+  }
+  if (S.phase==='over'){
+    meters(S.dead, S.dead);
+    const q = Q[S.i], m = METERS[S.dead];
+    st.innerHTML = `<div class="card">${pic(q.c)}<div class="body res no">
+      <h2>${m.n} 게이지가 바닥났습니다</h2><p>${esc(m.end)}</p>
+      <p><b>마지막 카드:</b> ${esc(q.q)}<br>정답은 "${esc(q.o[0])}"입니다. ${esc(q.e)}</p>
+      <button class="btn" id="redo">${ACTS[S.from].name} 다시 하기</button><button class="btn alt" id="home">처음 화면</button>
+    </div></div>`;
+    setChoices('');
+    $('redo').onclick = () => redoAct(S.from);
+    $('home').onclick = () => { S = fresh(); save(); draw(); };
+    return;
+  }
+  if (S.phase==='end'){
+    meters(-1);
+    const ids = S.mode==='all' ? Q.map((_,i)=>i) : actQ(S.from);
+    const right = ids.filter(i=>S.log[i]===true).length, pct = right/ids.length;
+    const rank = pct>=.9?'레인처럼 흠잡을 데 없는 하인':pct>=.7?'메리먼처럼 믿음직한 집사':pct>=.5?'아직은 견습 하인':'번버리하러 자리를 비운 하인';
+    st.innerHTML = `<div class="card">${pic('critic')}<div class="body">
+      <p class="name">${S.mode==='all'?'전체 공연':ACTS[S.from].name} 결과 · ${right}/${ids.length} · ${S.score}점</p>
+      <p class="big">${esc(rank)}</p>
+      ${miss(ids)}
+      <button class="btn" id="home">다시 하기</button>
+    </div></div>`;
+    setChoices('');
+    $('home').onclick = () => { S = fresh(); save(); draw(); };
+  }
+}
+function miss(ids){
+  const m = ids.filter(i=>S.log[i]===false);
+  if (!m.length) return '';
+  return `<p style="margin:8px 0 0"><b>다시 읽어 볼 곳</b></p><ul class="miss">${m.map(i=>`<li>${esc(Q[i].q)} <span style="color:var(--csoft)">${esc(pages(Q[i].e))}</span></li>`).join('')}</ul>`;
+}
+const pages = e => (e.match(/\(([^()]*쪽)\)/g)||[]).join(' ');
+
+/* ---------- swipe ---------- */
+function swipe(el, onL, onR, preview){
+  let x0=null, y0=0, dx=0, t0=0, id=null;
+  const ovl=$('ovl'), ovr=$('ovr'), c0=$('c0'), c1=$('c1');
+  const show = d => {
+    if (!preview) return;
+    const p = Math.min(1, Math.abs(d)/80);
+    ovl.style.opacity = d<0 ? p : 0; ovr.style.opacity = d>0 ? p : 0;
+    c0?.classList.toggle('hot', d<-40); c1?.classList.toggle('hot', d>40);
+  };
+  el.addEventListener('pointerdown', e => { x0=e.clientX; y0=e.clientY; dx=0; t0=Date.now(); id=e.pointerId; el.setPointerCapture(id); el.style.transition='none'; });
+  el.addEventListener('pointermove', e => {
+    if (x0===null || e.pointerId!==id) return;
+    dx = e.clientX - x0;
+    el.style.transform = `translateX(${dx}px) rotate(${dx/18}deg)`;
+    show(dx);
+  });
+  const end = e => {
+    if (x0===null) return;
+    const fast = Math.abs(dx)/(Date.now()-t0+1) > .6 && Math.abs(dx)>30;
+    x0=null;
+    if (Math.abs(dx)>90 || fast){
+      const dir = dx<0 ? -1 : 1;
+      el.style.transition='transform .22s ease-in';
+      el.style.transform = `translateX(${dir*window.innerWidth}px) rotate(${dir*25}deg)`;
+      el.onclick = null;
+      setTimeout(() => (dir<0 ? onL : onR)(), 200);
+    } else {
+      el.style.transition='transform .2s'; el.style.transform=''; show(0);
+      if (Math.abs(dx)>5) { el.dataset.drag='1'; setTimeout(()=>delete el.dataset.drag,50); }
+    }
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('click', e => { if (el.dataset.drag) e.stopImmediatePropagation(); }, true);
+}
+
+/* ---------- flow ---------- */
+function newCard(){ S.side = Math.random()<.5 ? 0 : 1; S.pick=null; S.phase='q'; save(); draw(); }
+function startAct(a, mode, keep){
+  if (!keep) S = fresh();
+  S.from=a; S.mode=mode; S.phase='intro';
+  S.actStart={score:S.score, v:[...S.v]};
+  save(); draw();
+}
+function redoAct(a){
+  const st = S.actStart || {score:0, v:[START,START,START,START]};
+  actQ(a).forEach(i=>delete S.log[i]);
+  S.score = st.score; S.v = st.v.map(x=>Math.max(x,START)); S.from=a; S.phase='intro'; S.dead=-1;
+  S.actStart={score:S.score, v:[...S.v]};
+  save(); draw();
+}
+function answer(oi){
+  if (S.phase!=='q') return;
+  const q = Q[S.i], k = mi(q.m), ok = oi===0;
+  S.pick = oi; S.log[S.i] = ok;
+  if (ok){ S.score += 10; S.v[k] = Math.min(MAX, S.v[k]+GAIN); }
+  else S.v[k] = Math.max(0, S.v[k]-LOSS);
+  S.phase = 'res'; save(); draw();
+}
+function next(){
+  if (S.phase!=='res') return;
+  const dead = S.v.findIndex(x=>x<=0);
+  if (dead>=0){ S.dead=dead; S.phase='over'; save(); draw(); return; }
+  const ids = actQ(Q[S.i].a), p = ids.indexOf(S.i);
+  if (p===ids.length-1){ S.phase='actend'; save(); draw(); return; }
+  S.i = ids[p+1]; newCard();
+}
+const KEY='earnest-card-v1';
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+addEventListener('keydown', e => {
+  if (e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
+  const b = $(e.key==='ArrowLeft'?'c0':'c1');
+  if (b) b.click(); else if (S.phase==='res') next();
+});
+
+const start = d => { S = (d && d.phase) ? Object.assign(fresh(), d) : fresh(); draw(); };
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(err) {}
+start(saved);
+}
+</script>
+</body>
+</html>
