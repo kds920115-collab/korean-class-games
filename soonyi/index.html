@@ -47,6 +47,7 @@
   })();
 </script>
 <link rel="stylesheet" href="../rpg.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <div id="app">
@@ -55,6 +56,7 @@
     <div class="status-row">
       <span id="chapter-name"></span>
       <span class="status-buttons">
+        <button id="btn-sound" class="chip" type="button" aria-pressed="true">소리 켬</button>
         <button id="btn-home" class="chip" type="button">처음</button>
         <a class="chip" href="../" style="color:inherit;text-decoration:none;display:inline-block">목록</a>
       </span>
@@ -75,6 +77,7 @@
       <ol id="log" aria-label="지나간 대사"></ol>
     </div>
     <div id="panel"></div>
+    
   </main>
 
   <footer id="bottom">
@@ -86,19 +89,20 @@
       <button id="dialog-next" type="button" aria-label="다음 대사" hidden>▼</button>
     </div>
     <div id="controls">
-      <button id="btn-chapters" class="btn" type="button">장 고르기</button>
+      <button id="btn-chapters" class="btn" type="button">기억 상자</button>
       <button id="btn-next" class="btn main" type="button">다음 ▶</button>
     </div>
   </footer>
 
-  <section id="sheet" class="sheet" aria-label="장 고르기" hidden>
+  <section id="sheet" class="sheet" aria-label="기억 상자" hidden>
     <div class="sheet-head box">
-      <h2>장 고르기</h2>
+      <h2>기억 상자</h2>
       <button id="btn-sheet-close" class="chip" type="button">닫기</button>
     </div>
     <div class="sheet-body box">
-      <p class="small">한 번 가 본 장은 언제든 다시 할 수 있다.</p>
+      <p class="small">한 번 가 본 곳은 언제든 다시 할 수 있다.</p>
       <div id="chapter-list"></div>
+      <p class="sheet-label">기억 상자</p><ol id="piece-box"></ol>
       <button id="btn-sheet-title" class="chip" type="button" style="margin-top:12px;justify-self:start">첫 화면으로</button>
     </div>
   </section>

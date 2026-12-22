@@ -1,0 +1,52 @@
+/* 순이 삼촌: 싸락눈 내리는 잿빛 밤. 현재는 밤빛, 서울의 회상은 푸른 잿빛, 1949년의 기억은 바랜 흙빛으로 바뀝니다. */
+:root {
+  --field: #262b33;
+  --field-deep: #0c0e12;
+  --paper: #ebe5d6;
+  --brown: #8a2a30;
+  --brown-deep: #561a1e;
+  --brown-lite: #c9b9a0;
+  --sky: #c8c2b0;
+  --sky-lite: #ece6d6;
+  --sky-deep: #8c8676;
+  --fog-lite: #dcd5c3;
+  --mute: #4e4a44;
+}
+body { transition: background-color 0.6s steps(4); }
+body:has(#app[data-era="near"]) { background-color: #36404e; }
+body:has(#app[data-era="past"]) { background-color: #5b5246; }
+#app[data-era="near"] { --paper: #e6e6de; }
+#app[data-era="past"] { --paper: #eee1c4; --brown: #6b4a2e; --brown-deep: #43301e; --fog-lite: #e2d3b2; }
+
+/* 싸락눈: 점 두 겹이 천천히 내립니다. */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  inset: -200px 0 0 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgb(240 240 236 / 0.75) 1.5px, transparent 2px);
+  background-size: 46px 46px;
+  animation: snow 9s steps(36) infinite;
+  z-index: 0;
+}
+body::after { background-size: 73px 73px; background-position: 20px 10px; opacity: 0.6; animation-duration: 14s; }
+@keyframes snow { to { transform: translateY(200px); } }
+#app { z-index: 1; }
+
+#status { box-shadow: var(--frame), 0 8px 0 0 var(--field-deep); }
+#scene-time { color: var(--brown); }
+#app[data-era="past"] #scene-time::before { content: "기억 속 · "; }
+#app[data-era="near"] #scene-time::before { content: "회상 · "; }
+
+/* 첫 화면 */
+#panel h1 { color: var(--ink); }
+#panel .lead { color: var(--brown); }
+
+/* 게임 오버: 기억이 흐려진다 */
+#panel.over { background: #3a3f46; color: var(--paper); animation: fog 0.8s steps(4); }
+#panel.over h2 { color: #e8736b; }
+#panel.over .over-line, #panel.over .lead { color: #d8d0bf; }
+#panel.over .note { color: var(--ink); }
+@keyframes fog { from { filter: blur(3px); opacity: 0.4; } }
+
+#panel.clear h2 { color: var(--brown); }

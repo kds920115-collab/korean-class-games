@@ -1,0 +1,70 @@
+/* 어니스트: 붉은 막이 드리운 극장. 대사는 대본처럼, 막이 오를 때마다 무대가 새로 열립니다. */
+:root {
+  --field: #7a1a2c;
+  --field-deep: #2a0a12;
+  --paper: #fbf3ea;
+  --brown: #b8862e;
+  --brown-deep: #7a5418;
+  --brown-lite: #e2bd66;
+  --sky: #e2bd66;
+  --sky-lite: #f6e2a6;
+  --sky-deep: #a8781e;
+  --fog-lite: #f1e4d4;
+  --mute: #6a4a50;
+}
+body {
+  background-image: repeating-linear-gradient(90deg, #7a1a2c 0 20px, #651425 20px 28px, #8e2337 28px 40px);
+}
+#status { box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 8px var(--brown-lite), var(--frame), 0 8px 0 0 var(--field-deep); padding: 10px 14px 14px; }
+#chapter-name { color: var(--field); }
+.btn.main { color: var(--ink); }
+
+/* 무대: 나무 바닥 띠와 대본 모양 대사 */
+#scene { background: var(--paper); }
+#scene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: repeating-linear-gradient(90deg, #8a5a30 0 24px, #6e4524 24px 28px); }
+#scene-head { text-align: center; }
+#scene-title { color: var(--field); }
+#log { padding-bottom: 18px; }
+.log-line b { background: none; padding: 0; font-size: 15px; line-height: 22px; color: var(--field); }
+.log-line b::after { content: " :"; }
+.log-line.hero b { background: none; color: var(--brown-deep); }
+.log-line.think { color: var(--mute); }
+.log-line.think b { background: none; color: var(--mute); }
+.log-line.narr { font-style: italic; text-align: center; padding: 0 8px; }
+.log-line.narr::before { content: "("; }
+.log-line.narr::after { content: ")"; }
+#dialog[data-who="narr"] #dialog-text { font-style: italic; }
+#dialog[data-who="hero"] #speaker { background: var(--brown); color: var(--ink); }
+
+/* 막이 오를 때: 붉은 막 두 장이 양옆으로 걷힙니다. */
+.curtain { display: none; }
+#scene.curtain-open .curtain {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 5;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(90deg, #8e2337 0 12px, #651425 12px 16px);
+  animation: open-left 1.4s steps(7) forwards;
+}
+#scene.curtain-open .curtain.r { right: 0; animation-name: open-right; }
+#scene.curtain-open .curtain.l { left: 0; }
+@keyframes open-left { 0%, 20% { transform: translateX(0); } 100% { transform: translateX(-101%); } }
+@keyframes open-right { 0%, 20% { transform: translateX(0); } 100% { transform: translateX(101%); } }
+#scene { overflow: hidden; }
+
+/* 게임 오버: 막이 내려온다 */
+#panel.over {
+  background-image: repeating-linear-gradient(90deg, #8e2337 0 12px, #651425 12px 16px);
+  color: var(--paper);
+  animation: drop 0.9s steps(6);
+}
+#panel.over h2 { color: var(--brown-lite); }
+#panel.over .over-line, #panel.over .lead { color: var(--paper); }
+#panel.over .note { color: var(--ink); }
+@keyframes drop { from { transform: translateY(-100%); } }
+
+#panel.clear h2 { color: var(--field); }
+#panel .lead { color: var(--brown-deep); }

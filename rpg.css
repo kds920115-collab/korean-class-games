@@ -376,3 +376,17 @@ html.turned #app {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── 두 게임이 함께 쓰는 덧붙임: 기억 상자, 박수, 지문 ── */
+.sheet-label { margin: 14px 4px 0; font-weight: 700; }
+#piece-box { list-style: none; display: grid; gap: 4px; margin: 4px; padding: 0; }
+#piece-box li { display: grid; margin: 4px; padding: 4px 10px 8px; box-shadow: var(--frame); background: var(--paper); }
+#piece-box li b { line-height: 24px; }
+#piece-box li .small { color: var(--mute); word-break: keep-all; }
+.log-line.got { color: var(--brown-deep); font-weight: 700; }
+.log-line.got::before { content: "◆ "; }
+.log-line.clap { color: var(--brown-deep); font-weight: 700; text-align: center; }
+.log-line i { color: var(--mute); }
+#panel .over-line { color: var(--mute); }
+#dialog[data-tone="piece"] #dialog-text { color: var(--brown-deep); font-weight: 700; }
+#scene { position: relative; }
